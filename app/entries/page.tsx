@@ -47,6 +47,12 @@ export default async function EntriesPage() {
             今天
           </Link>
           <Link
+            href="/insights"
+            className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+          >
+            洞察
+          </Link>
+          <Link
             href="/settings"
             className="text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
