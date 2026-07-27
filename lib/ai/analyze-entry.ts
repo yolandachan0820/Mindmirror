@@ -1,0 +1,48 @@
+import { GoogleGenAI } from "@google/genai";
+
+const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+
+interface AnalyzeResult {
+  summary: string;
+  emotionKeywords: string[];
+}
+
+// 严格限定 AI 的角色：只做客观整理，不给建议、不诊断、不扮演心理咨询师
+const SYSTEM_INSTRUCTION = `你是一个帮助用户整理每日记录的助手。
+不要给建议、不要下判断、不要扮演心理咨询师或治疗师。
+只需要客观地帮用户梳理今天写的内容：
+1. 用一句话（不超过 40 字）概括今天记录的核心内容
+2. 提取 2-4 个描述情绪的关键词（如：疲惫、期待、平静）
+
+必须只返回如下格式的 JSON，不要包含任何其他文字或 markdown 标记：
+{"summary": "...", "emotionKeywords": ["...", "..."]}`;
+
+/**
+ * 调用 Gemini，把用户当天写的内容转换成"当日整理"结果。
+ * 如果以后要换回 OpenAI 或其他模型，只需要改这一个文件，
+ * 调用方（app/today/actions.ts）完全不用变。
+ */
+export async function analyzeEntry(content: string): Promise<AnalyzeResult> {
+  const response = await ai.models.generateContent({
+    model: "gemini-flash-latest",
+    contents: [
+      {
+        role: "user",
+        parts: [{ text: `${SYSTEM_INSTRUCTION}\n\n用户今天写的内容：\n${content}` }],
+      },
+    ],
+    config: {
+      responseMimeType: "application/json",
+    },
+  });
+
+  const text = response.text ?? "{}";
+  const parsed = JSON.parse(text);
+
+  return {
+    summary: typeof parsed.summary === "string" ? parsed.summary : "",
+    emotionKeywords: Array.isArray(parsed.emotionKeywords)
+      ? parsed.emotionKeywords
+      : [],
+  };
+}
