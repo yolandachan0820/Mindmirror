@@ -40,7 +40,7 @@ export default async function EntryDetailPage({
 
   const { data: analysis } = await supabase
     .from("entry_analyses")
-    .select("summary, emotion_keywords, status")
+    .select("summary, emotion_keywords, encouragement, status")
     .eq("entry_id", entry.id)
     .maybeSingle();
 
@@ -96,6 +96,11 @@ export default async function EntryDetailPage({
                     ))}
                   </div>
                 )}
+              {analysis.encouragement && (
+                <p className="mt-4 border-l-2 border-accent/40 pl-3 text-sm leading-relaxed text-foreground/80">
+                  {analysis.encouragement}
+                </p>
+              )}
             </div>
           )}
         </div>

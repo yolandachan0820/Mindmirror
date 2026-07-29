@@ -60,6 +60,7 @@ export async function submitTodayEntry(formData: FormData) {
       entry_id: entry.id,
       summary: analysis.summary,
       emotion_keywords: analysis.emotionKeywords,
+      encouragement: analysis.encouragement,
       status: "completed",
       model_version: "gemini-flash-latest",
     });

@@ -38,7 +38,7 @@ export default async function TodayPage() {
   if (entry) {
     const { data } = await supabase
       .from("entry_analyses")
-      .select("summary, emotion_keywords, status")
+      .select("summary, emotion_keywords, encouragement, status")
       .eq("entry_id", entry.id)
       .maybeSingle();
     analysis = data;
