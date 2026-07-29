@@ -4,6 +4,8 @@ import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { LanguageSwitcher } from "@/components/language-switcher";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
 
 import { login } from "./actions";
 
@@ -13,17 +15,19 @@ export default async function LoginPage({
   searchParams: Promise<{ error?: string; message?: string }>;
 }) {
   const { error, message } = await searchParams;
+  const { locale, t } = await getDictionary();
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="px-6 py-6 sm:px-10">
+      <header className="flex items-center justify-between px-6 py-6 sm:px-10">
         <Logo />
+        <LanguageSwitcher locale={locale} />
       </header>
 
       <main className="flex flex-1 flex-col items-center justify-center px-6">
         <div className="w-full max-w-sm">
           <h1 className="mb-8 text-center text-xl font-medium tracking-tight text-foreground">
-            登录 MindMirror
+            {t.login.title}
           </h1>
 
           {message && (
@@ -34,7 +38,7 @@ export default async function LoginPage({
 
           <form action={login} className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="email">邮箱</Label>
+              <Label htmlFor="email">{t.login.email}</Label>
               <Input
                 id="email"
                 name="email"
@@ -45,7 +49,7 @@ export default async function LoginPage({
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="password">密码</Label>
+              <Label htmlFor="password">{t.login.password}</Label>
               <Input
                 id="password"
                 name="password"
@@ -62,17 +66,17 @@ export default async function LoginPage({
             )}
 
             <Button type="submit" size="lg" className="mt-2 w-full">
-              登录
+              {t.login.submit}
             </Button>
           </form>
 
           <p className="mt-6 text-center text-sm text-muted-foreground">
-            还没有账号？{" "}
+            {t.login.noAccount}{" "}
             <Link
               href="/signup"
               className="text-foreground underline underline-offset-4"
             >
-              去注册
+              {t.login.signupLink}
             </Link>
           </p>
         </div>

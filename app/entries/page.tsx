@@ -3,7 +3,9 @@ import { redirect } from "next/navigation";
 
 import { createClient } from "@/lib/supabase/server";
 import { Logo } from "@/components/logo";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { EntryListItem } from "@/components/entries/entry-list-item";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
 
 export default async function EntriesPage() {
   const supabase = await createClient();
@@ -15,6 +17,8 @@ export default async function EntriesPage() {
   if (!user) {
     redirect("/login");
   }
+
+  const { locale, t } = await getDictionary();
 
   const { data: entries } = await supabase
     .from("entries")
@@ -39,42 +43,45 @@ export default async function EntriesPage() {
     <div className="flex min-h-screen flex-col">
       <header className="flex items-center justify-between px-6 py-6 sm:px-10">
         <Logo />
-        <nav className="flex items-center gap-4">
-          <Link
-            href="/today"
-            className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-          >
-            今天
-          </Link>
-          <Link
-            href="/insights"
-            className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-          >
-            洞察
-          </Link>
-          <Link
-            href="/settings"
-            className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-          >
-            设置
-          </Link>
-        </nav>
+        <div className="flex items-center gap-4">
+          <nav className="flex items-center gap-4">
+            <Link
+              href="/today"
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {t.nav.today}
+            </Link>
+            <Link
+              href="/insights"
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {t.nav.insights}
+            </Link>
+            <Link
+              href="/settings"
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {t.nav.settings}
+            </Link>
+          </nav>
+          <LanguageSwitcher locale={locale} />
+        </div>
       </header>
 
       <main className="flex-1 px-6 py-8 sm:px-10">
         <div className="mx-auto flex w-full max-w-lg flex-col gap-8">
           <h1 className="text-xl font-medium tracking-tight text-foreground">
-            我的记录
+            {t.entries.title}
           </h1>
 
           {!entries || entries.length === 0 ? (
             <div className="flex flex-col items-center gap-4 py-16 text-center">
-              <p className="text-sm text-muted-foreground">还没有任何记录</p>
+              <p className="text-sm text-muted-foreground">{t.entries.empty}</p>
               <Link
                 href="/today"
                 className="text-sm font-medium text-foreground underline underline-offset-4"
               >
-                去写第一篇
+                {t.entries.writFirst}
               </Link>
             </div>
           ) : (
@@ -86,6 +93,7 @@ export default async function EntriesPage() {
                   content={entry.content}
                   moodScore={entry.mood_score}
                   summary={analysisByEntryId.get(entry.id)?.summary ?? null}
+                  locale={locale}
                 />
               ))}
             </div>

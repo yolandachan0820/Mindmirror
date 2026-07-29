@@ -4,7 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/logo";
 import { StreakIndicator } from "@/components/streak-indicator";
 import { RecentEntriesLink } from "@/components/recent-entries-link";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { createClient } from "@/lib/supabase/server";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
 
 async function getHomeData() {
   const supabase = await createClient();
@@ -13,7 +15,6 @@ async function getHomeData() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  // 没登录时，展示初始状态即可，首页本身不强制要求登录
   if (!user) {
     return { currentStreak: 0, hasEntries: false };
   }
@@ -37,28 +38,30 @@ async function getHomeData() {
 
 export default async function HomePage() {
   const { currentStreak, hasEntries } = await getHomeData();
+  const { locale, t } = await getDictionary();
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="px-6 py-6 sm:px-10">
+      <header className="flex items-center justify-between px-6 py-6 sm:px-10">
         <Logo />
+        <LanguageSwitcher locale={locale} />
       </header>
 
       <main className="flex flex-1 flex-col items-center justify-center px-6 text-center">
         <div className="flex max-w-md flex-col items-center gap-8 animate-fade-in">
           <p className="text-balance text-2xl font-medium leading-snug tracking-tight text-foreground sm:text-3xl">
-            记录一分钟，
+            {t.home.slogan1}
             <br />
-            看见更长的自己。
+            {t.home.slogan2}
           </p>
 
           <Button asChild size="lg">
-            <Link href="/today">开始今天的记录</Link>
+            <Link href="/today">{t.home.cta}</Link>
           </Button>
 
           <div className="flex flex-col items-center gap-4">
-            <StreakIndicator currentStreak={currentStreak} />
-            <RecentEntriesLink hasEntries={hasEntries} />
+            <StreakIndicator currentStreak={currentStreak} t={t.home} />
+            <RecentEntriesLink hasEntries={hasEntries} label={t.home.recentEntries} />
           </div>
         </div>
       </main>
@@ -68,7 +71,7 @@ export default async function HomePage() {
           href="/privacy"
           className="text-xs text-muted-foreground transition-colors hover:text-foreground"
         >
-          隐私与数据说明
+          {t.home.privacy}
         </Link>
       </footer>
     </div>

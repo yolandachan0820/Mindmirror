@@ -38,11 +38,12 @@ export async function updateSession(request: NextRequest) {
   const publicPaths = ["/", "/login", "/signup", "/privacy"];
   const isPublicPath = publicPaths.includes(request.nextUrl.pathname);
 
-  // API 路由（如 /api/cron/...）有自己的密钥验证机制，不走网页登录跳转这一套
+  // API 路由（如 /api/cron/...）和邮箱验证回调页有自己的处理逻辑，不走网页登录跳转这一套
   const isApiPath = request.nextUrl.pathname.startsWith("/api/");
+  const isAuthPath = request.nextUrl.pathname.startsWith("/auth/");
 
   // 未登录用户访问受保护页面（如 /today、/entries）时，跳转去登录页
-  if (!user && !isPublicPath && !isApiPath) {
+  if (!user && !isPublicPath && !isApiPath && !isAuthPath) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     return NextResponse.redirect(url);

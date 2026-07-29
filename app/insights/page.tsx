@@ -3,7 +3,9 @@ import { redirect } from "next/navigation";
 
 import { createClient } from "@/lib/supabase/server";
 import { Logo } from "@/components/logo";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { formatEntryDate } from "@/lib/date";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
 
 export default async function InsightsPage() {
   const supabase = await createClient();
@@ -15,6 +17,8 @@ export default async function InsightsPage() {
   if (!user) {
     redirect("/login");
   }
+
+  const { locale, t } = await getDictionary();
 
   const { count: entryCount } = await supabase
     .from("entries")
@@ -33,41 +37,45 @@ export default async function InsightsPage() {
     <div className="flex min-h-screen flex-col">
       <header className="flex items-center justify-between px-6 py-6 sm:px-10">
         <Logo />
-        <nav className="flex items-center gap-4">
-          <Link
-            href="/today"
-            className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-          >
-            今天
-          </Link>
-          <Link
-            href="/entries"
-            className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-          >
-            我的记录
-          </Link>
-          <Link
-            href="/settings"
-            className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-          >
-            设置
-          </Link>
-        </nav>
+        <div className="flex items-center gap-4">
+          <nav className="flex items-center gap-4">
+            <Link
+              href="/today"
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {t.nav.today}
+            </Link>
+            <Link
+              href="/entries"
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {t.nav.entries}
+            </Link>
+            <Link
+              href="/settings"
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {t.nav.settings}
+            </Link>
+          </nav>
+          <LanguageSwitcher locale={locale} />
+        </div>
       </header>
 
       <main className="flex-1 px-6 py-8 sm:px-10">
         <div className="mx-auto flex w-full max-w-lg flex-col gap-8">
           <h1 className="text-xl font-medium tracking-tight text-foreground">
-            洞察
+            {t.insights.title}
           </h1>
 
           {!hasInsights ? (
             <div className="flex flex-col items-center gap-3 py-16 text-center">
               <p className="text-sm text-foreground">
-                已记录 {entryCount ?? 0} 天
+                {t.insights.recordedDays} {entryCount ?? 0}{" "}
+                {t.insights.recordedDaysUnit}
               </p>
               <p className="max-w-xs text-sm text-muted-foreground">
-                每周会自动生成一次情绪回顾，继续记录，很快就能看到你的第一份洞察
+                {t.insights.progressHint}
               </p>
             </div>
           ) : (
@@ -79,11 +87,12 @@ export default async function InsightsPage() {
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-medium text-foreground">
-                      {formatEntryDate(week.week_start_date)} 那一周
+                      {formatEntryDate(week.week_start_date, locale)}{" "}
+                      {t.insights.weekSuffix}
                     </span>
                     {week.avg_mood_score !== null && (
                       <span className="text-xs text-muted-foreground">
-                        平均心情 {week.avg_mood_score.toFixed(1)}
+                        {t.insights.avgMood} {week.avg_mood_score.toFixed(1)}
                       </span>
                     )}
                   </div>
@@ -93,11 +102,12 @@ export default async function InsightsPage() {
                     </p>
                   ) : (
                     <p className="text-sm text-muted-foreground">
-                      这一周的整理暂时没有生成成功
+                      {t.insights.weekFailed}
                     </p>
                   )}
                   <p className="text-xs text-muted-foreground">
-                    基于 {week.entry_count} 天的记录
+                    {t.insights.basedOn} {week.entry_count}{" "}
+                    {t.insights.basedOnUnit}
                   </p>
                 </div>
               ))}

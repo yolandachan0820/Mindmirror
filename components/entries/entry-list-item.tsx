@@ -1,12 +1,14 @@
 import Link from "next/link";
 
 import { formatEntryDate } from "@/lib/date";
+import type { Locale } from "@/lib/i18n/dictionary";
 
 interface EntryListItemProps {
   entryDate: string;
   content: string;
   moodScore: number | null;
   summary: string | null;
+  locale: Locale;
 }
 
 export function EntryListItem({
@@ -14,8 +16,8 @@ export function EntryListItem({
   content,
   moodScore,
   summary,
+  locale,
 }: EntryListItemProps) {
-  // 有 AI 摘要就优先展示摘要，没有的话退回展示原文
   const preview = summary ?? content;
 
   return (
@@ -25,7 +27,7 @@ export function EntryListItem({
     >
       <div className="flex items-center justify-between">
         <span className="text-sm font-medium text-foreground">
-          {formatEntryDate(entryDate)}
+          {formatEntryDate(entryDate, locale)}
         </span>
         {moodScore && (
           <span className="text-xs tracking-widest text-muted-foreground">

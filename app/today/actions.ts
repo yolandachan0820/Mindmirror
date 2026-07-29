@@ -63,7 +63,8 @@ export async function submitTodayEntry(formData: FormData) {
       status: "completed",
       model_version: "gemini-flash-latest",
     });
-  } catch {
+  } catch (aiError) {
+    console.error("AI 整理失败:", aiError);
     await supabase.from("entry_analyses").insert({
       entry_id: entry.id,
       status: "failed",

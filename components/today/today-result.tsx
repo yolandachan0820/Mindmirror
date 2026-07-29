@@ -8,13 +8,19 @@ interface TodayResultProps {
     emotion_keywords: string[] | null;
     status: string;
   } | null;
+  t: {
+    writtenContent: string;
+    aiSummary: string;
+    aiFailed: string;
+    alreadyDone: string;
+  };
 }
 
-export function TodayResult({ entry, analysis }: TodayResultProps) {
+export function TodayResult({ entry, analysis, t }: TodayResultProps) {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <p className="mb-2 text-sm text-muted-foreground">今天写的内容</p>
+        <p className="mb-2 text-sm text-muted-foreground">{t.writtenContent}</p>
         <p className="whitespace-pre-wrap rounded-lg bg-muted px-4 py-3 text-sm text-foreground">
           {entry.content}
         </p>
@@ -22,7 +28,7 @@ export function TodayResult({ entry, analysis }: TodayResultProps) {
 
       {analysis?.status === "completed" ? (
         <div>
-          <p className="mb-2 text-sm text-muted-foreground">AI 的整理</p>
+          <p className="mb-2 text-sm text-muted-foreground">{t.aiSummary}</p>
           <p className="mb-3 text-base leading-relaxed text-foreground">
             {analysis.summary}
           </p>
@@ -40,14 +46,10 @@ export function TodayResult({ entry, analysis }: TodayResultProps) {
           )}
         </div>
       ) : (
-        <p className="text-sm text-muted-foreground">
-          AI 整理暂时没有生成成功，不影响你今天的记录已经保存。
-        </p>
+        <p className="text-sm text-muted-foreground">{t.aiFailed}</p>
       )}
 
-      <p className="text-center text-sm text-muted-foreground">
-        今天已经记录过了，明天再来吧
-      </p>
+      <p className="text-center text-sm text-muted-foreground">{t.alreadyDone}</p>
     </div>
   );
 }
